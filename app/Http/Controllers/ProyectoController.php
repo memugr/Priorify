@@ -17,27 +17,26 @@ class ProyectoController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-    {
-        // $query = Proyecto::query();
+{
+    $usuario = Auth::user();
 
-        // if ($request->filled('search')) {
-        //     $search = $request->input('search');
+    $query = $usuario->usuario_proyecto()->with('proyecto');
 
-        //     $query->where(function ($q) use ($search) {
-        //         $q->where('nombre', 'like', '%' . $search . '%')
-        //             ->orWhere('descripcion', 'like', '%' . $search . '%');
-        //     });
-        // }
+    if ($request->filled('search')) {
+        $search = $request->input('search');
 
-        // $proyectos = $query->orderBy('nombre', 'asc')->get();    PREGUNTAR IA COMO HACER BUSQUEDA
-
-        $usuario = Auth::user();
-
-        $proyectos = $usuario->usuario_proyecto;
-
-        return view('proyectos', compact('proyectos', 'request'));
-
+        $query->whereHas('proyecto', function ($q) use ($search) {
+            $q->where(function ($subQuery) use ($search) {
+                $subQuery->where('nombre', 'like', '%' . $search . '%')
+                    ->orWhere('descripcion', 'like', '%' . $search . '%');
+            });
+        });
     }
+
+    $proyectos = $query->get();
+
+    return view('proyectos', compact('proyectos', 'request'));
+}
 
 
     /**
