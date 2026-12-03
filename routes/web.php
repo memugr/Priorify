@@ -20,17 +20,18 @@ Route::middleware(['auth'])->group(function () {
 
     // Añadir & eliminar miembros
     Route::post('/proyectos/{proyecto}/miembros', [ProyectoController::class, 'agregarMiembro'])->name('proyectos.miembros.add');
-    Route::delete('/proyectos/{proyecto}/miembros/{usuario}',[ProyectoController::class, 'eliminarMiembro'])->name('proyectos.miembros.remove');
+    Route::delete('/proyectos/{proyecto}/miembros/{usuario}', [ProyectoController::class, 'eliminarMiembro'])->name('proyectos.miembros.remove');
+
+    Route::resource('/tarea', TareaController::class);
+    Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])
+        ->name('tareas.store');
 });
 
 //Rutas públicas
 Route::resource('usuario', UsuarioController::class);
 Route::get('/plantilla', [PlantillaController::class, 'show']);
-Route::get('/login',[LoginController::class,'show'])->name('login'); // Abigail
+Route::get('/login', [LoginController::class, 'show'])->name('login'); // Abigail
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::get('/registro', [RegistroController::class, 'showRegistro'])->name('registro');
 Route::get('/index', [IndexController::class, 'showIndex'])->name('index');
-Route::resource('/tarea', TareaController::class);
-Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])
-    ->name('tareas.store');
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Proyecto;
 use App\Models\Tarea;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,26 +29,27 @@ class TareaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, Proyecto $proyecto)
     {
         $datos = $request->validate([
-            'nombre_tarea'     => 'required|string|max:150',
+            'titulo'           => 'required|string|max:150',
             'etiqueta'         => 'nullable|string|max:100',
             'descripcion'      => 'nullable|string|max:1000',
-            'estado_tarea'     => 'required|exists:estados,id_estado',
+            'estado_id'        => 'required|exists:estados,estado_id',
             'persona_asignada' => 'required|string|max:150',
             'fecha_inicio'     => 'nullable|date',
-            'fecha_entrega'    => 'nullable|date|after_or_equal:fecha_inicio',
+            'fecha_vencimiento'    => 'nullable|date|after_or_equal:fecha_inicio',
         ]);
 
         $tarea = new Tarea();
-        $tarea->nombre           = Str::ucfirst(trim($datos['nombre_tarea']));
+        $tarea->nombre           = Str::ucfirst(trim($datos['titulo']));
         $tarea->etiqueta         = $datos['etiqueta'] ?? null;
         $tarea->descripcion      = $datos['descripcion'] ?? null;
-        $tarea->id_estado        = $datos['estado_tarea'];
-        $tarea->persona_asignada = $datos['persona_asignada'];
+        $tarea->estado_id        = $datos['estado_id'];
+        $tarea->persona_asignada = $datos['asignado_id'] ?? null;
         $tarea->fecha_inicio     = $datos['fecha_inicio'] ?? null;
-        $tarea->fecha_entrega    = $datos['fecha_entrega'] ?? null;
+        $tarea->fecha_vencimiento    = $datos['fecha_vencimiento'] ?? null;
+        $tarea->fecha_creacion    = now();
         $tarea->id_proyecto      = $proyecto->id_proyecto;
         $tarea->save();
 
