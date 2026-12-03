@@ -48,25 +48,26 @@
                 </p>
             </div>
         @else
-            @foreach ($proyectos as $proyecto)
-                <a href="{{ route('proyectos.show', $proyecto) }}"
+            @foreach ($proyectos as $usuarioProyecto)
+                
+                <a href="{{ route('proyectos.show', $usuarioProyecto->proyecto->id_proyecto) }}"
                     class="block w-[90%] mx-auto bg-turquesa border-3 border-carbon rounded-lg p-5 shadow-[6px_6px_0px_#C693FF]
                 hover:translate-y-[-2px] transition-all">
 
                     <div class="flex flex-col justify-between">
                         <div class="flex items-center gap-4">
                             <h3 class="text-2xl font-titulo font-bold">
-                                {{ $proyecto->nombre }}
+                                {{ $usuarioProyecto->proyecto->nombre }}
                             </h3>
                         </div>
 
                         <div class="flex items-center gap-10">
                             <span class="font-semibold text-sm">
-                                {{ $proyecto->descripcion }}
+                                {{ $usuarioProyecto->proyecto->descripcion }}
                             </span>
                         </div>
 
-                        @if ($proyecto->fecha_entrega)
+                        @if ($usuarioProyecto->proyecto->fecha_entrega)
                             <div class="flex flex-col items-end gap-2 min-w-[140px]">
                                 <h3 class="text-sm font-bold uppercase tracking-wide text-carbon">
                                     Fecha de entrega
@@ -74,7 +75,7 @@
                                 <span
                                     class="bg-mostaza border-3 border-carbon rounded-lg px-4 py-2
                                 font-titulo text-md">
-                                    {{ \Carbon\Carbon::parse($proyecto->fecha_entrega)->format('d/m/Y') }}
+                                    {{ \Carbon\Carbon::parse($usuarioProyecto->proyecto->fecha_entrega)->format('d/m/Y') }}
                                 </span>
                             </div>
                         @endif

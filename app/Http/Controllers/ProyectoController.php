@@ -18,18 +18,23 @@ class ProyectoController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Proyecto::query();
+        // $query = Proyecto::query();
 
-        if ($request->filled('search')) {
-            $search = $request->input('search');
+        // if ($request->filled('search')) {
+        //     $search = $request->input('search');
 
-            $query->where(function ($q) use ($search) {
-                $q->where('nombre', 'like', '%' . $search . '%')
-                    ->orWhere('descripcion', 'like', '%' . $search . '%');
-            });
-        }
+        //     $query->where(function ($q) use ($search) {
+        //         $q->where('nombre', 'like', '%' . $search . '%')
+        //             ->orWhere('descripcion', 'like', '%' . $search . '%');
+        //     });
+        // }
 
-        $proyectos = $query->orderBy('nombre', 'asc')->get();
+        // $proyectos = $query->orderBy('nombre', 'asc')->get();    PREGUNTAR IA COMO HACER BUSQUEDA
+
+        $usuario = Auth::user();
+
+        $proyectos = $usuario->usuario_proyecto;
+
         return view('proyectos', compact('proyectos', 'request'));
 
     }

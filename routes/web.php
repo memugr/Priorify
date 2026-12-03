@@ -27,6 +27,8 @@ Route::middleware(['auth'])->group(function () {
         ->name('tareas.store');
 });
 
+
+
 //Rutas públicas
 Route::resource('usuario', UsuarioController::class);
 Route::get('/plantilla', [PlantillaController::class, 'show']);
@@ -34,4 +36,5 @@ Route::get('/login', [LoginController::class, 'show'])->name('login'); // Abigai
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
 Route::get('/registro', [RegistroController::class, 'showRegistro'])->name('registro');
 Route::get('/index', [IndexController::class, 'showIndex'])->name('index');
+
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
