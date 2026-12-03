@@ -107,7 +107,12 @@ class ProyectoController extends Controller
     }
 
     /**
-     * Añadir miembro
+     * Agregar miembros
+     * 
+     * @param Request $request
+     * @param Proyecto $proyecto
+     * 
+     * @return $missatge: Error si no es admin, éxito si se añade el miembro correctamente
      */
     public function agregarMiembro(Request $request, Proyecto $proyecto)
     {
@@ -135,8 +140,12 @@ class ProyectoController extends Controller
     }
 
     /**
-     * Eliminar miembro
-     */
+     * Eliminar miembros
+    * @param Proyecto $proyecto
+    * @param int $id_usuario
+    
+    * @return $missatge: error si no es admin, éxito si se elimina el miembro correctamente
+    */
     public function eliminarMiembro(Proyecto $proyecto, $id_usuario)
     {
         if (!$this->esAdmin($proyecto)) {
@@ -165,7 +174,10 @@ class ProyectoController extends Controller
     }
 
     /**
-     * Determine if the authenticated user is an admin of the specified project.
+     * Verifica si el usuario autenticado es administrador del proyecto especificado
+     * 
+     * @param Proyecto $proyecto
+     * @return bool
      */
     private function esAdmin(Proyecto $proyecto): bool
     {
