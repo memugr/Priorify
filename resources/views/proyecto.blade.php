@@ -25,7 +25,7 @@
             </p>
         </div>
 
-        <p class="mb-4">
+        <p class="font-cuerpo font-medium mb-4">
             {{ $proyecto->descripcion ?: 'Sin descripción' }}
         </p>
 
@@ -84,6 +84,109 @@
             </form>
         </div>
     </div>
+
+
+    <!-- =======KANBAN======= -->
+    <div class="flex flex-row">
+        <!-- Por hacer -->
+        <div class="mt-8 flex flex-col divide-y-4 divide-y-reverse">
+
+            <div class="bg-nube_triste rounded-t-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap items-center justify-center content-center">
+                <h2 class="font-titulo text-xl font-bold">Por hacer</h2>
+            </div>
+
+            <div class="bg-nieve w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">Añade una tarea</h2>
+            </div>
+
+            <div class="bg-nieve rounded-b-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">Añade una tarea</h2>
+            </div>
+
+        </div>
+
+        <!-- En curso -->
+        <div class="mt-8 flex flex-col divide-y-4 divide-y-reverse ml-8">
+
+            <div
+                class="bg-cielo rounded-t-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap items-center justify-center content-center">
+                <h2 class="font-titulo text-xl font-bold">En curso</h2>
+            </div>
+
+            <div
+                class="bg-nieve w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+            <div
+                class="bg-nieve rounded-b-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+        </div>
+
+        <!-- Urgente -->
+        <div class="mt-8 flex flex-col divide-y-4 divide-y-reverse ml-8">
+
+            <div
+                class="bg-atardecer rounded-t-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap items-center justify-center content-center">
+                <h2 class="font-titulo text-xl font-bold">Urgente</h2>
+            </div>
+
+            <div
+                class="bg-nieve w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+            <div
+                class="bg-nieve rounded-b-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+        </div>
+
+        <!-- Finalizado -->
+        <div class="mt-8 flex flex-col divide-y-4 divide-y-reverse ml-8">
+
+            <div
+                class="bg-verde_hada rounded-t-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap items-center justify-center content-center">
+                <h2 class="font-titulo text-xl font-bold">Finalizado</h2>
+            </div>
+
+            <div
+                class="bg-nieve w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+            <div
+                class="bg-nieve rounded-b-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+        </div>
+
+        <!-- Vencido -->
+        <div class="mt-8 flex flex-col divide-y-4 divide-y-reverse ml-8">
+
+            <div
+                class="bg-coral rounded-t-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap items-center justify-center content-center">
+                <h2 class="font-titulo text-xl font-bold">Vencido</h2>
+            </div>
+
+            <div
+                class="bg-nieve w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+            <div
+                class="bg-nieve rounded-b-lg w-50 h-6 border-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex flex-wrap justify-start content-center">
+                <h2 class="font-cuerpo text-base font-regular">¡Sin tareas!</h2>
+            </div>
+
+        </div>
+
+    </div>
+
 
 
     @include('modals.modificarProyecto')
