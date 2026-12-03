@@ -14,6 +14,11 @@
             {{ session('error') }}
         </div>
     @endif
+
+    <a href="{{ route('proyectos.index') }}"
+        class="inline-block mt-4 mb-6 px-4 py-2 bg-nieve border-3 border-carbon rounded-md hover:bg-mostaza font-semibold">
+        ← Volver a proyectos
+    </a>
     <div class="bg-turquesa border-3 border-carbon rounded-lg p-6 shadow-[6px_6px_0px_#C693FF]">
         <div class="flex flex-wrap items-center justify-between gap-4 mb-2">
             <h1 class="text-3xl font-titulo font-bold">
