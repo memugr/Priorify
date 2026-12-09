@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Estado;
 use App\Models\Proyecto;
+use App\Models\Tarea;
 use App\Models\Usuario_proyecto;
 use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
-use App\Models\Estado;
 
 class ProyectoController extends Controller
 {
@@ -101,8 +102,13 @@ class ProyectoController extends Controller
         //Estados de tareas
         $estados = Estado::orderBy('orden', 'asc')->get();
 
+        $tareasPorEstado = Tarea::with(['etiquetas', 'asignado'])
+        ->where('tarea_proyecto_id', $proyecto->id_proyecto)
+        ->get()
+        ->groupBy('estado_id');
+
         //Retorna el proyecto i quien es su admin
-        return view('proyecto', compact('proyecto', 'admin', 'usuarios', 'miembros', 'esAdmin', 'estados'));
+        return view('proyecto', compact('proyecto', 'admin', 'usuarios', 'miembros', 'esAdmin', 'estados', 'tareasPorEstado'));
     }
 
     /**
@@ -140,10 +146,6 @@ class ProyectoController extends Controller
 
     /**
      * Eliminar miembros
-    * @param Proyecto $proyecto
-    * @param int $id_usuario
-    
-    * @return $missatge: error si no es admin, éxito si se elimina el miembro correctamente
     */
     public function eliminarMiembro(Proyecto $proyecto, $id_usuario)
     {
@@ -159,9 +161,6 @@ class ProyectoController extends Controller
         }
 
         return $missatge;
-        $estados = Estado::orderBy('orden', 'asc')->get();
-
-        return view('proyecto', compact('proyecto', 'estados'));
     }
 
     /**
