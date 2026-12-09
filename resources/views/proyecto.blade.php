@@ -143,25 +143,30 @@
                         <div class="flex items-center gap-2">
                             <button type="button" title="Editar" aria-label="Editar"
                                 class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-mostaza cursor-pointer"
-                                data-modal-target="crear-tarea-modal" data-modal-toggle="crear-tarea-modal">
-                                <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                data-modal-target="editar-tarea-modal-{{ $tarea->id_tarea }}"
+                                data-modal-toggle="editar-tarea-modal-{{ $tarea->id_tarea }}">
+                                <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
                                     viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                                     stroke-linejoin="round">
                                     <path d="M12 20h9" />
                                     <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                                 </svg>
                             </button>
-                            <button type="submit" title="Eliminar" aria-label="Eliminar"
-                                class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-red-300 cursor-pointer">
-                                <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path d="M3 6h18" />
-                                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                                    <path d="M10 11v6M14 11v6" />
-                                </svg>
-                            </button>
+                        
+                                <button type="submit" title="Eliminar" aria-label="Eliminar"
+                                    class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-red-300 cursor-pointer"
+                                    data-modal-target="eliminar-tarea-modal-{{ $tarea->id_tarea }}"
+                                    data-modal-toggle="eliminar-tarea-modal-{{ $tarea->id_tarea }}">
+                                    <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M3 6h18" />
+                                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                        <path d="M10 11v6M14 11v6" />
+                                    </svg>
+                                </button>
+                        
                         </div>
                     </div>
                 @empty
@@ -173,6 +178,11 @@
             </div>
         @endforeach
     </div>
+
+    @foreach ($tareasPorEstado->flatten() as $tarea)
+        @include('modals.editarTarea', ['tarea' => $tarea, 'estados' => $estados])
+        @include('modals.eliminarTarea', ['tarea' => $tarea])
+    @endforeach
 
     @include('modals.modificarProyecto')
     @include('modals.gestionarMiembros')
