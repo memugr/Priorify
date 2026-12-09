@@ -9,36 +9,44 @@
             </button>
 
             <div class="mb-6 text-center">
-                <p class="block mb-2 font-titulo font-bold text-carbon">
+                <p id = "modal-tarea-titulo" class="block mb-2 font-titulo font-bold text-carbon">
                     Añadir tarea
                 </p>
 
             </div>
-            <form action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5">
+            <form id="form-tarea" action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5"
+                data-create-action="{{ route('tareas.store', $proyecto) }}">
                 @csrf
+                <input type="hidden" name="_method" value="PUT" id="tarea-method" disabled>
+    
                 <!-- Títol -->
                 <div class="grid-cols-1 md:grid-cols-2 gap-4 grid">
                     <div class="flex flex-col gap-5">
                         <div class="col-span-2 sm:col-span-1">
                             <label for="nombre_tarea" class="block mb-2 font-titulo font-bold text-carbon">Nombre de la
                                 tarea</label>
-                            <input type="text" id="nombre_tarea" name="nombre_tarea"
-                                value="{{ old('nombre_tarea') }}" placeholder="Nombre de la tarea" required
-                                maxlength="150"
+                            <input type="text" id="titulo" name="titulo" value="{{ old('titulo') }}"
+                                placeholder="Nombre de la tarea" required maxlength="150"
                                 class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none placeholder:text-lavanda" />
                             @error('nombre_tarea')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
 
-
-                        <!-- Etiqueta -->
                         <div class="col-span-2 sm:col-span-1">
-                            <label for="etiqueta" class="block mb-2 font-titulo font-bold text-carbon">Etiqueta</label>
-                            <textarea id="etiqueta" name="etiqueta" value="{{ old('etiqueta') }}" placeholder="Etiqueta de la tarea"
-                                maxlength="100"
-                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none resize-none text-lavanda">{{ old('etiqueta') }}</textarea>
-                            @error('etiqueta')
+                            <label for="estado_tarea"
+                                class="block mb-2 font-titulo font-bold text-carbon">Estado</label>
+                            <select id="estado_id" name="estado_id"
+                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda">
+                                <option value="">Seleccionar estado</option>
+                                @foreach ($estados as $estado)
+                                    <option value="{{ $estado->id_estado }}"
+                                        {{ old('estado_id') == $estado->id_estado ? 'selected' : '' }}>
+                                        {{ $estado->nombre }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('estado_tarea')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
@@ -56,26 +64,12 @@
                         </div>
 
                     </div>
-                
 
                     <div class="flex flex-col gap-5">
-                        <div class="col-span-2 sm:col-span-1">
-                            <label for="estado_tarea" class="block mb-2 font-titulo font-bold text-carbon">Estado</label>
-                            <select id="estado_tarea" name="estado_tarea" class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda">
-                                <option value="">Seleccionar estado</option>
-                                @foreach ($estados as $estado)
-                                    <option value="{{ $estado->id_estado }}" {{ old('estado_tarea') == $estado->id_estado ? 'selected' : '' }}>
-                                        {{ $estado->nombre }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('estado_tarea')
-                                <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
-                            @enderror
-                        </div>
 
                         <div class="col-span-2 sm:col-span-1">
-                            <label for="persona_asignada" class="block mb-2 font-titulo font-bold text-carbon">Persona asignada</label>
+                            <label for="persona_asignada" class="block mb-2 font-titulo font-bold text-carbon">Persona
+                                asignada</label>
                             <input type="text" id="persona_asignada" name="persona_asignada"
                                 value="{{ old('persona_asignada') }}" placeholder="Persona asignada" required
                                 maxlength="150"
@@ -95,27 +89,26 @@
                                 <p class="mt-1 text-sm font-semibold text-red-700">{{ $message }}</p>
                             @enderror
                         </div>
-                        
                         <!-- Fecha de entrega -->
                         <div>
                             <label for="fecha_entrega" class="block mb-2 font-titulo font-bold text-carbon">Fecha de
                                 entrega</label>
-                            <input type="date" id="fecha_entrega" name="fecha_entrega"
-                                value="{{ old('fecha_entrega') }}"
+                            <input type="date" id="fecha_entrega" name="fecha_vencimiento"
+                                value="{{ old('fecha_vencimiento') }}"
                                 class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda" />
-                            @error('fecha_entrega')
+                            @error('fecha_vencimiento')
                                 <p class="mt-1 text-sm font-semibold text-red-700">{{ $message }}</p>
                             @enderror
                         </div>
-                        
+
                     </div>
 
-                </div>    
-                
-                    <button type="submit"
-                        class="w-full py-2 bg-verde_hada border-3 border-carbon rounded-md hover:bg-mostaza font-titulo font-bold text-carbon text-2xl">
-                        Añadir
-                    </button>
+                </div>
+
+                <button id = "modal-tarea-submit" type="submit"
+                    class="w-full py-2 bg-verde_hada border-3 border-carbon rounded-md hover:bg-mostaza font-titulo font-bold text-carbon text-2xl">
+                    Añadir
+                </button>
             </form>
         </div>
     </div>
@@ -125,7 +118,7 @@
 @if ($errors->any())
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            FlowbiteInstances.getInstance('Modal', 'crud-proyecto-modal').show();
+            FlowbiteInstances.getInstance('Modal', 'crear-tarea-modal').show();
         });
     </script>
 @endif
