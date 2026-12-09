@@ -25,9 +25,8 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('/tarea', TareaController::class);
     Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])
         ->name('tareas.store');
+ 
 });
-
-
 
 //Rutas públicas
 Route::resource('usuario', UsuarioController::class);
