@@ -31,30 +31,6 @@ class TareaController extends Controller
      */
     public function store(Request $request, Proyecto $proyecto)
     {
-        $datos = $request->validate([
-            'titulo'           => 'required|string|max:150',
-            'etiqueta'         => 'nullable|string|max:100',
-            'descripcion'      => 'nullable|string|max:1000',
-            'estado_id'        => 'required|exists:estados,estado_id',
-            'persona_asignada' => 'required|string|max:150',
-            'fecha_inicio'     => 'nullable|date',
-            'fecha_vencimiento'    => 'nullable|date|after_or_equal:fecha_inicio',
-        ]);
-
-        $tarea = new Tarea();
-        $tarea->nombre           = Str::ucfirst(trim($datos['titulo']));
-        $tarea->etiqueta         = $datos['etiqueta'] ?? null;
-        $tarea->descripcion      = $datos['descripcion'] ?? null;
-        $tarea->estado_id        = $datos['estado_id'];
-        $tarea->persona_asignada = $datos['asignado_id'] ?? null;
-        $tarea->fecha_inicio     = $datos['fecha_inicio'] ?? null;
-        $tarea->fecha_vencimiento    = $datos['fecha_vencimiento'] ?? null;
-        $tarea->fecha_creacion    = now();
-        $tarea->id_proyecto      = $proyecto->id_proyecto;
-        $tarea->save();
-
-        return redirect()->route('proyectos.show', $proyecto)
-            ->with('success', '¡Tarea creada!');
     }
 
     /**
