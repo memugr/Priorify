@@ -17,11 +17,12 @@ class TareaController extends Controller
     {
         $proyecto = $tarea->proyecto;
         $esCreador = $tarea->creador_tarea_id == Auth::id();
+        $esAsignado = $tarea->asignado_id == Auth::id();
         $esAdminProyecto = $this->esAdmin($proyecto);
 
-        if (!$esCreador && !$esAdminProyecto) {
+        if (!$esCreador && !$esAsignado && !$esAdminProyecto) {
             return response()->json([
-                'message' => 'No tienes permisos para cambiar el estado de esta tarea.',
+                'message' => 'Solo puedes mover tareas que tengas asignadas.',
             ], 403);
         }
 
