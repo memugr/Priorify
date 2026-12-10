@@ -95,7 +95,7 @@ class TareaController extends Controller
 
         return view('modals.editarTarea', compact('tarea'));
     }
-    
+
     /**
      * Verifica si el usuario autenticado es administrador del proyecto especificado
      * 
@@ -180,29 +180,26 @@ class TareaController extends Controller
         return $respuesta;
     }
 
-    return $respuesta;
-}
+    public function cambiarEstado(Request $request, int $idTarea)
+    {
+        $validated = $request->validate([
+            'id_estado' => ['required', 'integer', 'exists:estados,id_estado'],
+        ]);
 
-public function cambiarEstado(Request $request, int $idTarea)
-{
-    $validated = $request->validate([
-        'id_estado' => ['required', 'integer', 'exists:estados,id_estado'],
-    ]);
+        $tarea = Tarea::where('id_tarea', $idTarea)->firstOrFail();
 
-    $tarea = Tarea::where('id_tarea', $idTarea)->firstOrFail();
+        $estadoValido = Estado::where('id_estado', $validated['id_estado'])
+            ->where('id_proyecto', $tarea->tarea_proyecto_id)
+            ->exists();
 
-    $estadoValido = Estado::where('id_estado', $validated['id_estado'])
-        ->where('id_proyecto', $tarea->tarea_proyecto_id)
-        ->exists();
+        if (! $estadoValido) {
+            return response()->json(['message' => 'Estado no válido para este proyecto.'], 422);
+        }
 
-    if (! $estadoValido) {
-        return response()->json(['message' => 'Estado no válido para este proyecto.'], 422);
+        $tarea->update([
+            'estado_id' => $validated['id_estado'],
+        ]);
+
+        return response()->json(['ok' => true, 'estado_id' => $tarea->estado_id]);
     }
-
-    $tarea->update([
-        'estado_id' => $validated['id_estado'],
-    ]);
-
-    return response()->json(['ok' => true, 'estado_id' => $tarea->estado_id]);
-}
 }
