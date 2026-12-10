@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Estado;
 use App\Models\Proyecto;
 use App\Models\Tarea;
 use App\Models\Usuario_proyecto;
-use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
