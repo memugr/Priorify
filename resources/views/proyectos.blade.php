@@ -25,7 +25,7 @@
 
             <!-- Input -->
             <input type="search" name="search" value="{{ request('search') }}" placeholder="Buscar proyectos..."
-                class="w-full h-[60px] pl-10 pr-28 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
+                class="w-full h-15 pl-10 pr-28 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
 
             <!-- Botó dins l'input -->
             <button type="submit" href="#"
@@ -49,10 +49,9 @@
             </div>
         @else
             @foreach ($proyectos as $usuarioProyecto)
-                
                 <a href="{{ route('proyectos.show', $usuarioProyecto->proyecto->id_proyecto) }}"
                     class="block w-[90%] mx-auto bg-turquesa border-3 border-carbon rounded-lg p-5 shadow-[6px_6px_0px_#C693FF]
-                hover:translate-y-[-2px] transition-all">
+                hover:translate-y-0.5 transition-all">
 
                     <div class="flex flex-col justify-between">
                         <div class="flex items-center gap-4">
@@ -68,7 +67,7 @@
                         </div>
 
                         @if ($usuarioProyecto->proyecto->fecha_entrega)
-                            <div class="flex flex-col items-end gap-2 min-w-[140px]">
+                            <div class="flex flex-col items-end gap-2 min-w-35">
                                 <h3 class="text-sm font-bold uppercase tracking-wide text-carbon">
                                     Fecha de entrega
                                 </h3>

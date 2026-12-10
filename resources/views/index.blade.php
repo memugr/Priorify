@@ -23,7 +23,7 @@
 
                             <input type="search" name="buscar" value="{{ request('buscar') }}"
                                 placeholder="Buscar proyectos..."
-                                class="w-full h-[60px] pl-10 pr-28 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
+                                class="w-full h-15 pl-10 pr-28 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
 
                             <button type="submit"
                                 class="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-turquesa border-2 border-carbon rounded-md hover:bg-mostaza font-semibold text-lg">
@@ -86,8 +86,8 @@
             </div>
 
             <!-- Calendari -->
-            <div class="bg-nieve border-3 border-carbon rounded-lg p-5 min-h-[280px]">
-                <div class="h-[240px] flex items-center justify-center">
+            <div class="bg-nieve border-3 border-carbon rounded-lg p-5 min-h-70">
+                <div class="h-60 flex items-center justify-center">
                     <h2 class="text-2xl font-titulo font-bold text-carbon">
                         Calendario en construcción
                     </h2>
