@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Estado;
 use App\Models\Proyecto;
 use App\Models\Tarea;
-use App\Models\Usuario;
 use App\Models\Usuario_proyecto;
+use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -163,5 +164,28 @@ class TareaController extends Controller
     }
 
     return $respuesta;
+}
+
+public function cambiarEstado(Request $request, int $idTarea)
+{
+    $validated = $request->validate([
+        'id_estado' => ['required', 'integer', 'exists:estados,id_estado'],
+    ]);
+
+    $tarea = Tarea::where('id_tarea', $idTarea)->firstOrFail();
+
+    $estadoValido = Estado::where('id_estado', $validated['id_estado'])
+        ->where('id_proyecto', $tarea->tarea_proyecto_id)
+        ->exists();
+
+    if (! $estadoValido) {
+        return response()->json(['message' => 'Estado no válido para este proyecto.'], 422);
+    }
+
+    $tarea->update([
+        'estado_id' => $validated['id_estado'],
+    ]);
+
+    return response()->json(['ok' => true, 'estado_id' => $tarea->estado_id]);
 }
 }
