@@ -53,7 +53,6 @@ document.addEventListener('DOMContentLoaded', () => {
         dropzone.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.dataTransfer.dropEffect = 'move';
-            dropzone.classList.add('ring-4', 'ring-mostaza');
         });
 
         dropzone.addEventListener('dragleave', (e) => {

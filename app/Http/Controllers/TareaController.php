@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Estado;
 use App\Models\Proyecto;
 use App\Models\Tarea;
 use App\Models\Usuario_proyecto;
-use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -14,6 +12,32 @@ use Illuminate\Validation\Rule;
 
 class TareaController extends Controller
 {
+
+    public function cambiarEstado(Request $request, Tarea $tarea)
+    {
+        $proyecto = $tarea->proyecto;
+        $esCreador = $tarea->creador_tarea_id == Auth::id();
+        $esAdminProyecto = $this->esAdmin($proyecto);
+
+        if (!$esCreador && !$esAdminProyecto) {
+            return response()->json([
+                'message' => 'No tienes permisos para cambiar el estado de esta tarea.',
+            ], 403);
+        }
+
+        $datos = $request->validate([
+            'id_estado' => 'required|integer|exists:estados,id_estado',
+        ]);
+
+        $tarea->estado_id = $datos['id_estado'];
+        $tarea->save();
+
+        return response()->json([
+            'ok' => true,
+            'estado_id' => $tarea->estado_id,
+        ]);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -71,6 +95,7 @@ class TareaController extends Controller
         return redirect()->route('proyectos.show', $tarea->tarea_proyecto_id)
             ->with('success', '¡Tarea creada!');
     }
+
 
     /**
      * Display the specified resource.
@@ -160,6 +185,7 @@ class TareaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+
     public function destroy(Tarea $tarea)
     {
         $proyecto = $tarea->proyecto;
@@ -178,28 +204,5 @@ class TareaController extends Controller
         }
 
         return $respuesta;
-    }
-
-    public function cambiarEstado(Request $request, int $idTarea)
-    {
-        $validated = $request->validate([
-            'id_estado' => ['required', 'integer', 'exists:estados,id_estado'],
-        ]);
-
-        $tarea = Tarea::where('id_tarea', $idTarea)->firstOrFail();
-
-        $estadoValido = Estado::where('id_estado', $validated['id_estado'])
-            ->where('id_proyecto', $tarea->tarea_proyecto_id)
-            ->exists();
-
-        if (! $estadoValido) {
-            return response()->json(['message' => 'Estado no válido para este proyecto.'], 422);
-        }
-
-        $tarea->update([
-            'estado_id' => $validated['id_estado'],
-        ]);
-
-        return response()->json(['ok' => true, 'estado_id' => $tarea->estado_id]);
     }
 }
