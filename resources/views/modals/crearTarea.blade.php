@@ -18,7 +18,7 @@
                 data-create-action="{{ route('tareas.store', $proyecto) }}">
                 @csrf
                 <input type="hidden" name="_method" value="PUT" id="tarea-method" disabled>
-    
+
                 <!-- Títol -->
                 <div class="grid-cols-1 md:grid-cols-2 gap-4 grid">
                     <div class="flex flex-col gap-5">
@@ -67,18 +67,35 @@
 
                     <div class="flex flex-col gap-5">
 
+                        <!-- Persona asignada -->
                         <div class="col-span-2 sm:col-span-1">
                             <label for="persona_asignada" class="block mb-2 font-titulo font-bold text-carbon">Persona
                                 asignada</label>
-                            <input type="text" id="persona_asignada" name="persona_asignada"
-                                value="{{ old('persona_asignada') }}" placeholder="Persona asignada" required
-                                maxlength="150"
-                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none placeholder:text-lavanda" />
+                            <select id="persona_asignada" name="persona_asignada" required
+                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda">
+                                @if ($esAdmin)
+                                    <!-- Si es admin, mostrar tots els membres del projecte -->
+                                    <option value="">Seleccionar persona</option>
+                                    @foreach ($miembros as $miembro)
+                                        <option value="{{ $miembro->id_usuario }}"
+                                            {{ old('persona_asignada') == $miembro->id_usuario ? 'selected' : '' }}>
+                                            {{ $miembro->nombre_usuario }}
+                                        </option>
+                                    @endforeach
+                                @else
+                                    <!-- Si no es admin, només es pot assignar a si mateix -->
+                                    <option value="">Seleccionar persona</option>
+                                    <option value="{{ auth()->id() }}" selected>
+                                        {{ auth()->user()->nombre_usuario }}
+                                    </option>
+                                @endif
+                            </select>
                             @error('persona_asignada')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
 
+                        <!-- Fecha de inicio -->
                         <div>
                             <label for="fecha_inicio" class="block mb-2 font-titulo font-bold text-carbon">Fecha de
                                 inicio</label>

@@ -18,27 +18,23 @@ class ProyectoController extends Controller
      * Display a listing of the resource.
      */
     public function index(Request $request)
-{
-    $usuario = Auth::user();
+    {
+        $query = Usuario_proyecto::with('proyecto')->where('id_usuario_proyecto', Auth::id());
 
-    $query = $usuario->usuario_proyecto()->with('proyecto');
+        if ($request->filled('search')) {
+            $search = $request->input('search');
 
-    if ($request->filled('search')) {
-        $search = $request->input('search');
-
-        $query->whereHas('proyecto', function ($q) use ($search) {
-            $q->where(function ($subQuery) use ($search) {
-                $subQuery->where('nombre', 'like', '%' . $search . '%')
-                    ->orWhere('descripcion', 'like', '%' . $search . '%');
+            $query->whereHas('proyecto', function ($q) use ($search) {
+                $q->where(function ($subQuery) use ($search) {
+                    $subQuery->where('nombre', 'like', '%' . $search . '%')
+                        ->orWhere('descripcion', 'like', '%' . $search . '%');
+                });
             });
-        });
+        }
+
+        $proyectos = $query->get();
+        return view('proyectos', compact('proyectos', 'request'));
     }
-
-    $proyectos = $query->get();
-
-    return view('proyectos', compact('proyectos', 'request'));
-}
-
 
     /**
      * Show the form for creating a new resource.
@@ -90,15 +86,18 @@ class ProyectoController extends Controller
         $usuarios = Usuario::orderBy('nombre_usuario')->get();
 
         // Listado de miembros
-        $miembros = Usuario::join('usuarios_proyecto', 
-        'usuarios.id_usuario', '=', 'usuarios_proyecto.id_usuario_proyecto'
+        $miembros = Usuario::join(
+            'usuarios_proyecto',
+            'usuarios.id_usuario',
+            '=',
+            'usuarios_proyecto.id_usuario_proyecto'
         )->where('usuarios_proyecto.id_proyecto_usuario', $proyecto->id_proyecto)
             ->select('usuarios.*')
             ->get();
 
         //Saber si es admin y mostrar el botón de gestionar los miembros
         $esAdmin = $this->esAdmin($proyecto);
-        
+
         //Estados de tareas
         $estados = Estado::orderBy('orden', 'asc')->get();
 
@@ -146,16 +145,25 @@ class ProyectoController extends Controller
 
     /**
      * Eliminar miembros
-    */
+     * @param Proyecto $proyecto
+     * @param int $id_usuario
+    
+     * @return $missatge: error si no es admin, éxito si se elimina el miembro correctamente
+     */
     public function eliminarMiembro(Proyecto $proyecto, $id_usuario)
     {
         if (!$this->esAdmin($proyecto)) {
             $missatge = back()->with('error', 'No tienes permisos.');
         } else {
             Usuario_proyecto::where('id_usuario_proyecto', $id_usuario)
-            ->where('id_proyecto_usuario', $proyecto->id_proyecto
-            )->where('id_rol_proyecto', '!=', 1
-            )->delete();
+                ->where(
+                    'id_proyecto_usuario',
+                    $proyecto->id_proyecto
+                )->where(
+                    'id_rol_proyecto',
+                    '!=',
+                    1
+                )->delete();
 
             $missatge = back()->with('success', 'Miembro eliminado.');
         }
