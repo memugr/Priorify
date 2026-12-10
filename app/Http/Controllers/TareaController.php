@@ -13,6 +13,32 @@ use Illuminate\Support\Str;
 
 class TareaController extends Controller
 {
+
+public function cambiarEstado(Request $request, Tarea $tarea)
+    {
+        $proyecto = $tarea->proyecto;
+        $esCreador = $tarea->creador_tarea_id == Auth::id();
+        $esAdminProyecto = $this->esAdmin($proyecto);
+
+        if (!$esCreador && !$esAdminProyecto) {
+            return response()->json([
+                'message' => 'No tienes permisos para cambiar el estado de esta tarea.',
+            ], 403);
+        }
+
+        $datos = $request->validate([
+            'id_estado' => 'required|integer|exists:estados,id_estado',
+        ]);
+
+        $tarea->estado_id = $datos['id_estado'];
+        $tarea->save();
+
+        return response()->json([
+            'ok' => true,
+            'estado_id' => $tarea->estado_id,
+        ]);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -32,35 +58,35 @@ class TareaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, Proyecto $proyecto) 
-{
-    $tarea = new Tarea();
-    $tarea->tarea_proyecto_id = $proyecto instanceof Proyecto ? $proyecto->id_proyecto : $proyecto;
-    $tarea->creador_tarea_id = Auth::id();
-    $tarea->titulo = $request->input('titulo');
-    $tarea->descripcion = $request->input('descripcion');
-    $tarea->estado_id = $request->input('estado_id');
+    public function store(Request $request, Proyecto $proyecto)
+    {
+        $tarea = new Tarea();
+        $tarea->tarea_proyecto_id = $proyecto instanceof Proyecto ? $proyecto->id_proyecto : $proyecto;
+        $tarea->creador_tarea_id = Auth::id();
+        $tarea->titulo = $request->input('titulo');
+        $tarea->descripcion = $request->input('descripcion');
+        $tarea->estado_id = $request->input('estado_id');
 
-    // Resuelve el ID del usuario asignado tanto si llega 'asignado_id' como si llega 'persona_asignada'
-    if ($request->filled('asignado_id')) {
-        $tarea->asignado_id = $request->input('asignado_id');
-    } elseif ($request->filled('persona_asignada')) {
-        $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))->value('id_usuario');
+        // Resuelve el ID del usuario asignado tanto si llega 'asignado_id' como si llega 'persona_asignada'
+        if ($request->filled('asignado_id')) {
+            $tarea->asignado_id = $request->input('asignado_id');
+        } elseif ($request->filled('persona_asignada')) {
+            $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))->value('id_usuario');
+        }
+
+        $tarea->fecha_inicio = $request->input('fecha_inicio');
+        $tarea->fecha_vencimiento = $request->input('fecha_vencimiento');
+        $tarea->fecha_creacion = now();
+        $tarea->save();
+
+        // Guardar etiquetas en la tabla pivote etiquetas_tareas
+        if ($request->filled('etiqueta_id')) {
+            $tarea->etiquetas()->attach($request->input('etiqueta_id'));
+        }
+
+        return redirect()->route('proyectos.show', $tarea->tarea_proyecto_id)
+            ->with('success', '¡Tarea creada!');
     }
-
-    $tarea->fecha_inicio = $request->input('fecha_inicio');
-    $tarea->fecha_vencimiento = $request->input('fecha_vencimiento');
-    $tarea->fecha_creacion = now();
-    $tarea->save();
-
-    // Guardar etiquetas en la tabla pivote etiquetas_tareas
-    if ($request->filled('etiqueta_id')) {
-        $tarea->etiquetas()->attach($request->input('etiqueta_id'));
-    }
-
-    return redirect()->route('proyectos.show', $tarea->tarea_proyecto_id)
-        ->with('success', '¡Tarea creada!');
-}
 
     /**
      * Display the specified resource.
@@ -104,88 +130,66 @@ class TareaController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Tarea $tarea)
-{
-    $proyecto = $tarea->proyecto;
+    {
+        $proyecto = $tarea->proyecto;
 
-    $esCreador = $tarea->creador_tarea_id == Auth::id();
-    $esAdminProyecto = $this->esAdmin($proyecto);
+        $esCreador = $tarea->creador_tarea_id == Auth::id();
+        $esAdminProyecto = $this->esAdmin($proyecto);
 
-    if (!$esCreador && !$esAdminProyecto) {
+        if (!$esCreador && !$esAdminProyecto) {
+            return redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('error', 'No tienes permisos para editar esta tarea.');
+        }
+
+        $request->validate([
+            'titulo' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'estado_id' => 'required|exists:estados,id_estado',
+            'fecha_inicio' => 'nullable|date',
+            'fecha_vencimiento' => 'nullable|date',
+            'persona_asignada' => 'nullable|string|max:150',
+        ]);
+
+        $tarea->titulo = Str::ucfirst(trim($request->input('titulo')));
+        $tarea->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
+        $tarea->estado_id = $request->input('estado_id');
+        $tarea->fecha_inicio = $request->input('fecha_inicio') ?: null;
+        $tarea->fecha_vencimiento = $request->input('fecha_vencimiento') ?: null;
+
+        if ($request->filled('persona_asignada')) {
+            $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))
+                ->value('id_usuario');
+        }
+
+        $tarea->save();
+
         return redirect()
             ->route('proyectos.show', $proyecto)
-            ->with('error', 'No tienes permisos para editar esta tarea.');
+            ->with('success', '¡Tarea actualizada!');
     }
-
-    $request->validate([
-        'titulo' => 'required|string|max:255',
-        'descripcion' => 'nullable|string',
-        'estado_id' => 'required|exists:estados,id_estado',
-        'fecha_inicio' => 'nullable|date',
-        'fecha_vencimiento' => 'nullable|date',
-        'persona_asignada' => 'nullable|string|max:150',
-    ]);
-
-    $tarea->titulo = Str::ucfirst(trim($request->input('titulo')));
-    $tarea->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
-    $tarea->estado_id = $request->input('estado_id');
-    $tarea->fecha_inicio = $request->input('fecha_inicio') ?: null;
-    $tarea->fecha_vencimiento = $request->input('fecha_vencimiento') ?: null;
-
-    if ($request->filled('persona_asignada')) {
-        $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))
-            ->value('id_usuario');
-    }
-
-    $tarea->save();
-
-    return redirect()
-        ->route('proyectos.show', $proyecto)
-        ->with('success', '¡Tarea actualizada!');
-}
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(Tarea $tarea)
     {
-    $proyecto = $tarea->proyecto;
+        $proyecto = $tarea->proyecto;
 
-    if (!$this->esAdmin($proyecto) && $tarea->creador_tarea_id != Auth::id()) {
-        $respuesta = redirect()
-            ->route('proyectos.show', $proyecto)
-            ->with('error', 'No tienes permisos para eliminar esta tarea.');
-    } else {
-        $tarea->etiquetas()->detach();
-        $tarea->delete();
+        if (!$this->esAdmin($proyecto) && $tarea->creador_tarea_id != Auth::id()) {
+            $respuesta = redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('error', 'No tienes permisos para eliminar esta tarea.');
+        } else {
+            $tarea->etiquetas()->detach();
+            $tarea->delete();
 
-        $respuesta = redirect()
-            ->route('proyectos.show', $proyecto)
-            ->with('success', '¡Tarea eliminada!');
+            $respuesta = redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('success', '¡Tarea eliminada!');
+        }
+
+        return $respuesta;
     }
 
-    return $respuesta;
-}
-
-public function cambiarEstado(Request $request, int $idTarea)
-{
-    $validated = $request->validate([
-        'id_estado' => ['required', 'integer', 'exists:estados,id_estado'],
-    ]);
-
-    $tarea = Tarea::where('id_tarea', $idTarea)->firstOrFail();
-
-    $estadoValido = Estado::where('id_estado', $validated['id_estado'])
-        ->where('id_proyecto', $tarea->tarea_proyecto_id)
-        ->exists();
-
-    if (! $estadoValido) {
-        return response()->json(['message' => 'Estado no válido para este proyecto.'], 422);
-    }
-
-    $tarea->update([
-        'estado_id' => $validated['id_estado'],
-    ]);
-
-    return response()->json(['ok' => true, 'estado_id' => $tarea->estado_id]);
-}
 }
