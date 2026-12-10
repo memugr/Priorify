@@ -10,6 +10,7 @@ use App\Models\Usuario;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TareaController extends Controller
 {
@@ -32,35 +33,44 @@ class TareaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request, Proyecto $proyecto) 
-{
-    $tarea = new Tarea();
-    $tarea->tarea_proyecto_id = $proyecto instanceof Proyecto ? $proyecto->id_proyecto : $proyecto;
-    $tarea->creador_tarea_id = Auth::id();
-    $tarea->titulo = $request->input('titulo');
-    $tarea->descripcion = $request->input('descripcion');
-    $tarea->estado_id = $request->input('estado_id');
+    public function store(Request $request, Proyecto $proyecto)
+    {
+        $tarea = new Tarea();
+        $tarea->tarea_proyecto_id = $proyecto->id_proyecto;
+        $tarea->creador_tarea_id = Auth::id();
+        $tarea->titulo = $request->input('titulo');
+        $tarea->descripcion = $request->input('descripcion');
+        $tarea->estado_id = $request->input('estado_id');
 
-    // Resuelve el ID del usuario asignado tanto si llega 'asignado_id' como si llega 'persona_asignada'
-    if ($request->filled('asignado_id')) {
-        $tarea->asignado_id = $request->input('asignado_id');
-    } elseif ($request->filled('persona_asignada')) {
-        $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))->value('id_usuario');
+        $esAdmin = $this->esAdmin($proyecto);
+        if ($esAdmin) {
+            // La persona assignada ha de ser membre del projecte (Rule::exists amb where)
+            $request->validate([
+                'persona_asignada' => [
+                    'required',
+                    Rule::exists('usuarios_proyecto', 'id_usuario_proyecto')
+                        ->where('id_proyecto_usuario', $proyecto->id_proyecto),
+                ],
+            ]);
+            $asignado = $request->input('persona_asignada');
+        } else {
+            // Un membre només pot assignar-se a si mateix
+            $asignado = Auth::id();
+        }
+        $tarea->asignado_id = $asignado;
+        $tarea->fecha_inicio = $request->input('fecha_inicio');
+        $tarea->fecha_vencimiento = $request->input('fecha_vencimiento');
+        $tarea->fecha_creacion = now();
+        $tarea->save();
+
+        // Guardar etiquetas en la tabla pivote etiquetas_tareas
+        if ($request->filled('etiqueta_id')) {
+            $tarea->etiquetas()->attach($request->input('etiqueta_id'));
+        }
+
+        return redirect()->route('proyectos.show', $tarea->tarea_proyecto_id)
+            ->with('success', '¡Tarea creada!');
     }
-
-    $tarea->fecha_inicio = $request->input('fecha_inicio');
-    $tarea->fecha_vencimiento = $request->input('fecha_vencimiento');
-    $tarea->fecha_creacion = now();
-    $tarea->save();
-
-    // Guardar etiquetas en la tabla pivote etiquetas_tareas
-    if ($request->filled('etiqueta_id')) {
-        $tarea->etiquetas()->attach($request->input('etiqueta_id'));
-    }
-
-    return redirect()->route('proyectos.show', $tarea->tarea_proyecto_id)
-        ->with('success', '¡Tarea creada!');
-}
 
     /**
      * Display the specified resource.
@@ -76,7 +86,7 @@ class TareaController extends Controller
     public function edit(Tarea $tarea)
     {
         $proyecto = $tarea->proyecto;
-        $esCreador = $tarea->creador_tarea_id === Auth::id();
+        $esCreador = $tarea->creador_tarea_id == Auth::id();
         $esAdminProyecto = $this->esAdmin($proyecto);
 
         if (!$esCreador && !$esAdminProyecto) {
@@ -85,6 +95,7 @@ class TareaController extends Controller
 
         return view('modals.editarTarea', compact('tarea'));
     }
+    
     /**
      * Verifica si el usuario autenticado es administrador del proyecto especificado
      * 
@@ -104,63 +115,69 @@ class TareaController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, Tarea $tarea)
-{
-    $proyecto = $tarea->proyecto;
+    {
+        $proyecto = $tarea->proyecto;
+        $esCreador = $tarea->creador_tarea_id == Auth::id();
+        $esAdminProyecto = $this->esAdmin($proyecto);
 
-    $esCreador = $tarea->creador_tarea_id == Auth::id();
-    $esAdminProyecto = $this->esAdmin($proyecto);
+        if (!$esCreador && !$esAdminProyecto) {
+            return redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('error', 'No tienes permisos para editar esta tarea.');
+        }
 
-    if (!$esCreador && !$esAdminProyecto) {
+        $request->validate([
+            'titulo' => 'required|string|max:255',
+            'descripcion' => 'nullable|string',
+            'estado_id' => 'required|exists:estados,id_estado',
+            'fecha_inicio' => 'nullable|date',
+            'fecha_vencimiento' => 'nullable|date',
+            'persona_asignada' => [
+                'nullable',
+                Rule::exists('usuarios_proyecto', 'id_usuario_proyecto')
+                    ->where('id_proyecto_usuario', $proyecto->id_proyecto),
+            ],
+        ]);
+
+        $tarea->titulo = Str::ucfirst(trim($request->input('titulo')));
+        $tarea->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
+        $tarea->estado_id = $request->input('estado_id');
+        $tarea->fecha_inicio = $request->input('fecha_inicio') ?: null;
+        $tarea->fecha_vencimiento = $request->input('fecha_vencimiento') ?: null;
+
+        // Només l'admin pot canviar l'assignat; per als membres s'ignora el camp
+        if ($esAdminProyecto && $request->filled('persona_asignada')) {
+            $tarea->asignado_id = $request->input('persona_asignada');
+        }
+
+        $tarea->save();
+
         return redirect()
             ->route('proyectos.show', $proyecto)
-            ->with('error', 'No tienes permisos para editar esta tarea.');
+            ->with('success', '¡Tarea actualizada!');
     }
-
-    $request->validate([
-        'titulo' => 'required|string|max:255',
-        'descripcion' => 'nullable|string',
-        'estado_id' => 'required|exists:estados,id_estado',
-        'fecha_inicio' => 'nullable|date',
-        'fecha_vencimiento' => 'nullable|date',
-        'persona_asignada' => 'nullable|string|max:150',
-    ]);
-
-    $tarea->titulo = Str::ucfirst(trim($request->input('titulo')));
-    $tarea->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
-    $tarea->estado_id = $request->input('estado_id');
-    $tarea->fecha_inicio = $request->input('fecha_inicio') ?: null;
-    $tarea->fecha_vencimiento = $request->input('fecha_vencimiento') ?: null;
-
-    if ($request->filled('persona_asignada')) {
-        $tarea->asignado_id = Usuario::where('nombre_usuario', $request->input('persona_asignada'))
-            ->value('id_usuario');
-    }
-
-    $tarea->save();
-
-    return redirect()
-        ->route('proyectos.show', $proyecto)
-        ->with('success', '¡Tarea actualizada!');
-}
 
     /**
      * Remove the specified resource from storage.
      */
     public function destroy(Tarea $tarea)
     {
-    $proyecto = $tarea->proyecto;
+        $proyecto = $tarea->proyecto;
 
-    if (!$this->esAdmin($proyecto) && $tarea->creador_tarea_id != Auth::id()) {
-        $respuesta = redirect()
-            ->route('proyectos.show', $proyecto)
-            ->with('error', 'No tienes permisos para eliminar esta tarea.');
-    } else {
-        $tarea->etiquetas()->detach();
-        $tarea->delete();
+        if (!$this->esAdmin($proyecto) && $tarea->creador_tarea_id != Auth::id()) {
+            $respuesta = redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('error', 'No tienes permisos para eliminar esta tarea.');
+        } else {
+            $tarea->etiquetas()->detach();
+            $tarea->delete();
 
-        $respuesta = redirect()
-            ->route('proyectos.show', $proyecto)
-            ->with('success', '¡Tarea eliminada!');
+            $respuesta = redirect()
+                ->route('proyectos.show', $proyecto)
+                ->with('success', '¡Tarea eliminada!');
+        }
+
+        return $respuesta;
     }
 
     return $respuesta;
