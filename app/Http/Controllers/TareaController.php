@@ -21,9 +21,9 @@ class TareaController extends Controller
         $esAdminProyecto = $this->esAdmin($proyecto);
 
         if (!$esCreador && !$esAsignado && !$esAdminProyecto) {
-            return response()->json([
-                'message' => 'Solo puedes mover tareas que tengas asignadas.',
-            ], 403);
+            session()->flash('error', 'Solo puedes mover tareas que tengas asignadas.');
+
+            return response()->json(['ok' => false], 403);
         }
 
         $datos = $request->validate([
