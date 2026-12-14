@@ -32,6 +32,7 @@ class TareaController extends Controller
 
         $tarea->estado_id = $datos['id_estado'];
         $tarea->save();
+        session()->flash('success', '¡Estado de la tarea actualizado!');
 
         return response()->json([
             'ok' => true,

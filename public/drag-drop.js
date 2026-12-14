@@ -100,6 +100,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!response.ok) {
                     throw new Error(`HTTP ${response.status}`);
                 }
+
+                // Recargar para que salga el mensaje 'success' de la sesión
+                window.location.reload();
             } catch (error) {
                 if (contenedorAnterior && tarjetaMovida) {
                     if (
@@ -120,7 +123,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.error("Error al guardar el cambio de estado:", error);
 
                 if (error.message === "HTTP 403") {
-                    window.location.reload(); 
+                    window.location.reload();
                 }
             }
         });
