@@ -9,16 +9,15 @@
             </button>
 
             <div class="mb-6 text-center">
-                <p id = "modal-tarea-titulo" class="block mb-2 font-titulo font-bold text-carbon">
+                <p class="block mb-2 font-titulo font-bold text-carbon">
                     Añadir tarea
                 </p>
 
             </div>
-            <form id="form-tarea" action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5"
+            <form action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5"
                 data-create-action="{{ route('tareas.store', $proyecto) }}">
                 @csrf
-                <input type="hidden" name="_method" value="PUT" id="tarea-method" disabled>
-    
+
                 <!-- Títol -->
                 <div class="grid-cols-1 md:grid-cols-2 gap-4 grid">
                     <div class="flex flex-col gap-5">
@@ -28,7 +27,7 @@
                             <input type="text" id="titulo" name="titulo" value="{{ old('titulo') }}"
                                 placeholder="Nombre de la tarea" required maxlength="150"
                                 class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none placeholder:text-lavanda" />
-                            @error('nombre_tarea')
+                            @error('titulo')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
@@ -46,7 +45,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            @error('estado_tarea')
+                            @error('estado_id')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
@@ -68,13 +67,19 @@
                     <div class="flex flex-col gap-5">
 
                         <div class="col-span-2 sm:col-span-1">
-                            <label for="persona_asignada" class="block mb-2 font-titulo font-bold text-carbon">Persona
+                            <label for="asignado_id" class="block mb-2 font-titulo font-bold text-carbon">Persona
                                 asignada</label>
-                            <input type="text" id="persona_asignada" name="persona_asignada"
-                                value="{{ old('persona_asignada') }}" placeholder="Persona asignada" required
-                                maxlength="150"
-                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none placeholder:text-lavanda" />
-                            @error('persona_asignada')
+                            <select id="asignado_id" name="asignado_id" required
+                                class="w-full h-[50px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda">
+                                <option value="">Seleccionar persona</option>
+                                @foreach ($miembros as $miembro)
+                                    <option value="{{ $miembro->id_usuario }}"
+                                        {{ old('asignado_id') == $miembro->id_usuario ? 'selected' : '' }}>
+                                        {{ $miembro->nombre_usuario }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('asignado_id')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
