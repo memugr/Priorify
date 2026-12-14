@@ -25,7 +25,14 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('/tarea', TareaController::class);
     Route::post('/proyectos/{proyecto}/tareas', [TareaController::class, 'store'])
         ->name('tareas.store');
- 
+
+        /*
+    Route::patch('/tareas/{idTarea}/estado', [TareaController::class, 'cambiarEstado'])
+        ->name('tareas.cambiarEstado');
+*/
+
+Route::patch('/tareas/{tarea}/estado', [TareaController::class, 'cambiarEstado'])
+    ->name('tareas.cambiarEstado');
 });
 
 //Rutas públicas

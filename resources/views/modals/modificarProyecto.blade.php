@@ -16,7 +16,7 @@
                     <label for="editar_nombre" class="block mb-2 font-titulo font-bold text-carbon">Nombre del proyecto</label>
                     <input type="text" id="editar_nombre" name="nombre"
                         value="{{ old('nombre', $proyecto->nombre) }}" placeholder="Proyecto 1" required maxlength="150"
-                        class="w-full h-[50px] px-4 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
+                        class="w-full h-12.5 px-4 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
                     @error('nombre', 'editar')
                         <p class="mt-1 text-sm font-semibold text-red-700">{{ $message }}</p>
                     @enderror
@@ -26,7 +26,7 @@
                 <div>
                     <label for="editar_descripcion" class="block mb-2 font-titulo font-bold text-carbon">Descripción</label>
                     <textarea id="editar_descripcion" name="descripcion" placeholder="Descripción del proyecto" maxlength="1000"
-                        class="w-full h-[100px] px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none resize-none">{{ old('descripcion', $proyecto->descripcion) }}</textarea>
+                        class="w-full h-25 px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none resize-none">{{ old('descripcion', $proyecto->descripcion) }}</textarea>
                     @error('descripcion', 'editar')
                         <p class="mt-1 text-sm font-semibold text-red-700">{{ $message }}</p>
                     @enderror
@@ -37,7 +37,7 @@
                     <label for="editar_fecha_entrega" class="block mb-2 font-titulo font-bold text-carbon">Fecha de entrega</label>
                     <input type="date" id="editar_fecha_entrega" name="fecha_entrega" 
                         value="{{ old('fecha_entrega', \Carbon\Carbon::parse($proyecto->fecha_entrega)->format('Y-m-d')) }}"
-                        class="w-full h-[50px] px-4 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
+                        class="w-full h-12.5 px-4 border-3 border-carbon rounded-md bg-nieve focus:outline-none" />
                     @error('fecha_entrega', 'editar')
                         <p class="mt-1 text-sm font-semibold text-red-700">{{ $message }}</p>
                     @enderror

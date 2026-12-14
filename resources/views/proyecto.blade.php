@@ -92,68 +92,70 @@
 
 
     <!-- =======KANBAN======= -->
-    <div class="flex flex-row gap-8 overflow-x-auto pb-4">
+    <div id="kanban-board" class="flex flex-row gap-8 overflow-x-auto pb-4">
         @foreach ($estados as $estado)
             @php
                 $tareasColumna = $tareasPorEstado->get($estado->id_estado, collect());
             @endphp
 
-            <div class="mt-8 flex flex-col w-56 shrink-0">
-                <!-- Cabecera de la columna (usa el color de la BD o un fallback) -->
+            <div data-estado-id="{{ $estado->id_estado }}"
+                class="kanban-column mt-8 flex flex-col w-56 shrink-0 rounded-lg transition-colors">
+                <!-- Cabecera de la columna -->
                 <div style="background-color: {{ $estado->color ?? '#E5E7EB' }}"
                     class="rounded-t-lg border-3 border-carbon p-4 shadow-[6px_6px_0px_#C693FF] flex items-center justify-center">
                     <h2 class="font-titulo text-xl font-bold">{{ $estado->nombre }}</h2>
                 </div>
 
-                <!-- Lista de tareas de este estado -->
-                @forelse ($tareasColumna as $tarea)
-                    <div
-                        class="bg-nieve border-x-3 border-b-3 border-carbon p-4 shadow-[6px_6px_0px_#C693FF] flex flex-col gap-2 {{ $loop->last ? 'rounded-b-lg' : '' }}">
-                        <h3 class="font-cuerpo font-bold text-base">
-                            {{ $tarea->titulo }}
-                        </h3>
+                <!-- Contenedor de tarjetas (zona de drop) -->
+                <div data-dropzone="{{ $estado->id_estado }}"
+                    class="kanban-dropzone flex flex-col flex-1 bg-nieve rounded-b-lg border-x-3 border-b-3 border-carbon shadow-[6px_6px_0px_#C693FF] p-3 gap-3 min-h-36">
+                    @forelse ($tareasColumna as $tarea)
+                        <div draggable="true"
+                            data-tarea-id="{{ $tarea->id_tarea }}"
+                            data-estado-actual="{{ $estado->id_estado }}"
+                            class="tarea-card bg-nieve border-2 border-carbon rounded-md p-3 flex flex-col gap-2 cursor-grab active:cursor-grabbing">
+                            <h3 class="font-cuerpo font-bold text-base">
+                                {{ $tarea->titulo }}
+                            </h3>
 
-                        @if ($tarea->descripcion)
-                            <p class="text-sm text-gray-700 line-clamp-2">
-                                {{ $tarea->descripcion }}
-                            </p>
-                        @endif
-
-                        <!-- Etiquetas de la tarea -->
-                        @if ($tarea->etiquetas->isNotEmpty())
-                            <div class="flex flex-wrap gap-1">
-                                @foreach ($tarea->etiquetas as $etiqueta)
-                                    <span style="background-color: {{ $etiqueta->color ?? '#C693FF' }}"
-                                        class="text-xs font-semibold px-2 py-0.5 border border-carbon rounded">
-                                        {{ $etiqueta->nombre }}
-                                    </span>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        <!-- Usuario asignado y fecha -->
-                        <div
-                            class="flex items-center justify-between text-xs text-gray-600 mt-1 pt-1 border-t border-gray-300">
-                            <span>{{ $tarea->asignado->nombre_usuario ?? 'Sin asignar' }}</span>
-                            @if ($tarea->fecha_vencimiento)
-                                <span>{{ \Carbon\Carbon::parse($tarea->fecha_vencimiento)->format('d/m/y') }}</span>
+                            @if ($tarea->descripcion)
+                                <p class="text-sm text-gray-700 line-clamp-2">
+                                    {{ $tarea->descripcion }}
+                                </p>
                             @endif
 
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" title="Editar" aria-label="Editar"
-                                class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-mostaza cursor-pointer"
-                                data-modal-target="editar-tarea-modal-{{ $tarea->id_tarea }}"
-                                data-modal-toggle="editar-tarea-modal-{{ $tarea->id_tarea }}">
-                                <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                    stroke-linejoin="round">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                </svg>
-                            </button>
-                        
-                                <button type="submit" title="Eliminar" aria-label="Eliminar"
+                            @if ($tarea->etiquetas->isNotEmpty())
+                                <div class="flex flex-wrap gap-1">
+                                    @foreach ($tarea->etiquetas as $etiqueta)
+                                        <span style="background-color: {{ $etiqueta->color ?? '#C693FF' }}"
+                                            class="text-xs font-semibold px-2 py-0.5 border border-carbon rounded">
+                                            {{ $etiqueta->nombre }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <div class="flex items-center justify-between text-xs text-gray-600 mt-1 pt-1 border-t border-gray-300">
+                                <span>{{ $tarea->asignado->nombre_usuario ?? 'Sin asignar' }}</span>
+                                @if ($tarea->fecha_vencimiento)
+                                    <span>{{ \Carbon\Carbon::parse($tarea->fecha_vencimiento)->format('d/m/y') }}</span>
+                                @endif
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <button type="button" title="Editar" aria-label="Editar"
+                                    class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-mostaza cursor-pointer"
+                                    data-modal-target="editar-tarea-modal-{{ $tarea->id_tarea }}"
+                                    data-modal-toggle="editar-tarea-modal-{{ $tarea->id_tarea }}">
+                                    <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M12 20h9" />
+                                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                    </svg>
+                                </button>
+
+                                <button type="button" title="Eliminar" aria-label="Eliminar"
                                     class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-red-300 cursor-pointer"
                                     data-modal-target="eliminar-tarea-modal-{{ $tarea->id_tarea }}"
                                     data-modal-toggle="eliminar-tarea-modal-{{ $tarea->id_tarea }}">
@@ -166,15 +168,14 @@
                                         <path d="M10 11v6M14 11v6" />
                                     </svg>
                                 </button>
-                        
+                            </div>
                         </div>
-                    </div>
-                @empty
-                    <div
-                        class="bg-nieve rounded-b-lg border-x-3 border-b-3 border-carbon p-6 shadow-[6px_6px_0px_#C693FF] flex items-center justify-center">
-                        <p class="font-cuerpo text-base">¡Sin tareas!</p>
-                    </div>
-                @endforelse
+                    @empty
+                        <div class="empty-placeholder flex-1 flex items-center justify-center p-4">
+                            <p class="font-cuerpo text-base text-gray-500">¡Sin tareas!</p>
+                        </div>
+                    @endforelse
+                </div>
             </div>
         @endforeach
     </div>
