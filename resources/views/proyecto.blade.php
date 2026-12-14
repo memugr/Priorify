@@ -181,7 +181,7 @@
     </div>
 
     @foreach ($tareasPorEstado->flatten() as $tarea)
-        @include('modals.editarTarea', ['tarea' => $tarea, 'estados' => $estados])
+        @include('modals.editarTarea', ['tarea' => $tarea, 'estados' => $estados, 'miembros' => $miembros])
         @include('modals.eliminarTarea', ['tarea' => $tarea])
     @endforeach
 
