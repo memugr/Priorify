@@ -9,12 +9,12 @@
             </button>
 
             <div class="mb-6 text-center">
-                <p class="block mb-2 font-titulo font-bold text-carbon">
+                <p id = "modal-tarea-titulo" class="block mb-2 font-titulo font-bold text-carbon">
                     Añadir tarea
                 </p>
 
             </div>
-            <form action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5"
+            <form id="form-tarea" action="{{ route('tareas.store', $proyecto) }}" method="POST" class="space-y-5"
                 data-create-action="{{ route('tareas.store', $proyecto) }}">
                 @csrf
                 <input type="hidden" name="_method" value="PUT" id="tarea-method" disabled>
@@ -46,7 +46,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            @error('estado_id')
+                            @error('estado_tarea')
                                 <p class="mt-1 text-sm font-semibold text-coral">{{ $message }}</p>
                             @enderror
                         </div>
@@ -69,7 +69,7 @@
 
                         <!-- Persona asignada -->
                         <div class="col-span-2 sm:col-span-1">
-                            <label for="asignado_id" class="block mb-2 font-titulo font-bold text-carbon">Persona
+                            <label for="persona_asignada" class="block mb-2 font-titulo font-bold text-carbon">Persona
                                 asignada</label>
                             <select id="persona_asignada" name="persona_asignada" required
                                 class="w-full h-12.5 px-4 py-2 border-3 border-carbon rounded-md bg-nieve focus:outline-none text-lavanda">
