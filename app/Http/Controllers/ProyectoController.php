@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Estado;
 use App\Models\Proyecto;
 use App\Models\Tarea;
-use App\Models\Usuario_proyecto;
 use App\Models\Usuario;
+use App\Models\Usuario_proyecto;
+use App\Utils\Validacio;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProyectoController extends Controller
@@ -26,13 +28,14 @@ class ProyectoController extends Controller
 
             $query->whereHas('proyecto', function ($q) use ($search) {
                 $q->where(function ($subQuery) use ($search) {
-                    $subQuery->where('nombre', 'like', '%' . $search . '%')
-                        ->orWhere('descripcion', 'like', '%' . $search . '%');
+                    $subQuery->where('nombre', 'like', '%'.$search.'%')
+                        ->orWhere('descripcion', 'like', '%'.$search.'%');
                 });
             });
         }
 
         $proyectos = $query->get();
+
         return view('proyectos', compact('proyectos', 'request'));
     }
 
@@ -50,21 +53,31 @@ class ProyectoController extends Controller
     public function store(Request $request)
     {
         //
-        $proyecto = new Proyecto();
-        $proyecto->nombre = Str::ucfirst(trim($request->input('nombre')));
-        $proyecto->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
-        //Str: primer caracter en mayúscula y trim para eliminar espacios al inicio y final
-        $proyecto->fecha_creacion = now();
-        $proyecto->fecha_entrega = $request->input('fecha_entrega');
-        $proyecto->save();
+        try {
+            //  Transacció: si falla el segon save, no es queda el projecte sense admin
+            DB::transaction(function () use ($request) {
+                $proyecto = new Proyecto;
+                $proyecto->nombre = Str::ucfirst(trim($request->input('nombre')));
+                $proyecto->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
+                $proyecto->fecha_creacion = now();
+                $proyecto->fecha_entrega = $request->input('fecha_entrega');
+                $proyecto->save();
 
-        $usuarioProyecto = new Usuario_proyecto();
-        $usuarioProyecto->id_usuario_proyecto = Auth::id();
-        $usuarioProyecto->id_proyecto_usuario = $proyecto->id_proyecto;
-        $usuarioProyecto->id_rol_proyecto = 1; // Asignar el rol de administrador (1) al usuario que crea el proyecto
-        $usuarioProyecto->save();
+                $usuarioProyecto = new Usuario_proyecto;
+                $usuarioProyecto->id_usuario_proyecto = Auth::id();
+                $usuarioProyecto->id_proyecto_usuario = $proyecto->id_proyecto;
+                $usuarioProyecto->id_rol_proyecto = 1; // Asignar el rol de administrador (1) al usuario que crea el proyecto
+                $usuarioProyecto->save();
+            });
 
-        return redirect()->route('proyectos.index')->with('success', '¡Proyecto creado!');
+            $resposta = redirect()->route('proyectos.index')->with('success', '¡Proyecto creado!');
+
+        } catch (QueryException $e) {
+            $missatge = Validacio::missatgeError($e);
+            $resposta = redirect()->route('proyectos.index')->with('error', $missatge);
+        }
+
+        return $resposta;
     }
 
     /**
@@ -81,7 +94,7 @@ class ProyectoController extends Controller
         // Buscar el nom del admin
         $admin = Usuario::find($idAdmin)?->nombre_usuario;
 
-        // MODAL: Gestionar Miembros (Admin) 
+        // MODAL: Gestionar Miembros (Admin)
         // Buscar todos los usuarios de la BDD
         $usuarios = Usuario::orderBy('nombre_usuario')->get();
 
@@ -95,77 +108,83 @@ class ProyectoController extends Controller
             ->select('usuarios.*')
             ->get();
 
-        //Saber si es admin y mostrar el botón de gestionar los miembros
+        // Saber si es admin y mostrar el botón de gestionar los miembros
         $esAdmin = $this->esAdmin($proyecto);
 
-        //Estados de tareas
+        // Estados de tareas
         $estados = Estado::orderBy('orden', 'asc')->get();
 
         $tareasPorEstado = Tarea::with(['etiquetas', 'asignado'])
-        ->where('tarea_proyecto_id', $proyecto->id_proyecto)
-        ->get()
-        ->groupBy('estado_id');
+            ->where('tarea_proyecto_id', $proyecto->id_proyecto)
+            ->get()
+            ->groupBy('estado_id');
 
-        //Retorna el proyecto i quien es su admin
+        // Retorna el proyecto i quien es su admin
         return view('proyecto', compact('proyecto', 'admin', 'usuarios', 'miembros', 'esAdmin', 'estados', 'tareasPorEstado'));
     }
 
     /**
-     * Agregar miembros
-     * 
-     * @param Request $request
-     * @param Proyecto $proyecto
-     * 
+     * Agregar miembros en el proyecto (Admin)
+     *
      * @return $missatge: Error si no es admin, éxito si se añade el miembro correctamente
      */
     public function agregarMiembro(Request $request, Proyecto $proyecto)
     {
-        if (!$this->esAdmin($proyecto)) {
+        if (! $this->esAdmin($proyecto)) {
             $missatge = back()->with('error', 'No tienes permisos.');
         } else {
-            // Comprovem si el usuario forma parte del proyecto
-            $existe = Usuario_proyecto::where('id_usuario_proyecto', $request->usuario)
-                ->where('id_proyecto_usuario', $proyecto->id_proyecto)
-                ->exists();
+            try {
+                // Comprovem si el usuario forma parte del proyecto
+                $existe = Usuario_proyecto::where('id_usuario_proyecto', $request->usuario)
+                    ->where('id_proyecto_usuario', $proyecto->id_proyecto)
+                    ->exists();
 
-            // Añadir miembro
-            if (!$existe) {
-                $nuevoMiembro = new Usuario_proyecto();
-                $nuevoMiembro->id_usuario_proyecto = $request->usuario;
-                $nuevoMiembro->id_proyecto_usuario = $proyecto->id_proyecto;
-                $nuevoMiembro->id_rol_proyecto = 2; // Rol de membre normal
-                $nuevoMiembro->save();
+                // Añadir miembro
+                if (! $existe) {
+                    $nuevoMiembro = new Usuario_proyecto;
+                    $nuevoMiembro->id_usuario_proyecto = $request->usuario;
+                    $nuevoMiembro->id_proyecto_usuario = $proyecto->id_proyecto;
+                    $nuevoMiembro->id_rol_proyecto = 2; // Rol de membre normal
+                    $nuevoMiembro->save();
+                }
+
+                $missatge = back()->with('success', 'Miembro añadido.');
+
+            } catch (QueryException $e) {
+                $missatge = back()->with('error', Validacio::missatgeError($e));
             }
-
-            $missatge = back()->with('success', 'Miembro añadido.');
         }
 
         return $missatge;
     }
 
     /**
-     * Eliminar miembros
-     * @param Proyecto $proyecto
-     * @param int $id_usuario
-    
+     * Eliminar miembros del proyecto (Admin)
+     *
+     * @param  int  $id_usuario  El ID del usuario a eliminar del proyecto
      * @return $missatge: error si no es admin, éxito si se elimina el miembro correctamente
      */
     public function eliminarMiembro(Proyecto $proyecto, $id_usuario)
     {
-        if (!$this->esAdmin($proyecto)) {
+        if (! $this->esAdmin($proyecto)) {
             $missatge = back()->with('error', 'No tienes permisos.');
         } else {
-            Usuario_proyecto::where('id_usuario_proyecto', $id_usuario)
-                ->where(
-                    'id_proyecto_usuario',
-                    $proyecto->id_proyecto
-                )->where(
-                    'id_rol_proyecto',
-                    '!=',
-                    1
-                )->delete();
+            try {
+                Usuario_proyecto::where('id_usuario_proyecto', $id_usuario)
+                    ->where(
+                        'id_proyecto_usuario',
+                        $proyecto->id_proyecto
+                    )->where(
+                        'id_rol_proyecto',
+                        '!=',
+                        1
+                    )->delete();
 
-            $missatge = back()->with('success', 'Miembro eliminado.');
+                $missatge = back()->with('success', 'Miembro eliminado.');
+            } catch (QueryException $e) {
+                $missatge = back()->with('error', Validacio::missatgeError($e));
+            }
+
         }
 
         return $missatge;
@@ -181,9 +200,6 @@ class ProyectoController extends Controller
 
     /**
      * Verifica si el usuario autenticado es administrador del proyecto especificado
-     * 
-     * @param Proyecto $proyecto
-     * @return bool
      */
     private function esAdmin(Proyecto $proyecto): bool
     {
@@ -200,15 +216,19 @@ class ProyectoController extends Controller
     public function update(Request $request, Proyecto $proyecto)
     {
         //
-        if (!$this->esAdmin($proyecto)) {
+        if (! $this->esAdmin($proyecto)) {
             $resposta = redirect()->route('proyectos.show', $proyecto)->with('error', 'No tienes permisos para editar este proyecto.');
         } else {
-            $proyecto->nombre = Str::ucfirst(trim($request->input('nombre')));
-            $proyecto->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
-            $proyecto->fecha_entrega = $request->input('fecha_entrega');
-            $proyecto->save();
+            try {
+                $proyecto->nombre = Str::ucfirst(trim($request->input('nombre')));
+                $proyecto->descripcion = Str::ucfirst(trim($request->input('descripcion', '')));
+                $proyecto->fecha_entrega = $request->input('fecha_entrega');
+                $proyecto->save();
 
-            $resposta = redirect()->route('proyectos.show', $proyecto)->with('success', '¡Proyecto actualizado!');
+                $resposta = redirect()->route('proyectos.show', $proyecto)->with('success', '¡Proyecto actualizado!');
+            } catch (QueryException $e) {
+                $resposta = redirect()->route('proyectos.show', $proyecto)->with('error', Validacio::missatgeError($e));
+            }
         }
 
         return $resposta;
@@ -220,13 +240,20 @@ class ProyectoController extends Controller
     public function destroy(Proyecto $proyecto)
     {
         //
-        if (!$this->esAdmin($proyecto)) {
+        if (! $this->esAdmin($proyecto)) {
             $resposta = redirect()->route('proyectos.show', $proyecto)->with('error', 'No tienes permisos para eliminar este proyecto.');
         } else {
-            Usuario_proyecto::where('id_proyecto_usuario', $proyecto->id_proyecto)->delete();
-            $proyecto->delete();
+            try {
+                DB::transaction(function () use ($proyecto) {
+                    Usuario_proyecto::where('id_proyecto_usuario', $proyecto->id_proyecto)->delete();
+                    $proyecto->delete();
+                });
 
-            $resposta = redirect()->route('proyectos.index')->with('success', '¡Proyecto eliminado!');
+                $resposta = redirect()->route('proyectos.index')->with('success', '¡Proyecto eliminado!');
+            } catch (QueryException $e) {
+                $missatge = Validacio::missatgeError($e);
+                $resposta = redirect()->route('proyectos.show', $proyecto)->with('error', $missatge);
+            }
         }
 
         return $resposta;

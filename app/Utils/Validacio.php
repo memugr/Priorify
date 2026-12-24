@@ -1,9 +1,10 @@
 <?php
+
 namespace App\Utils;
+
 use Illuminate\Database\QueryException;
 
 class Validacio
-
 {
     public static function missatgeError(QueryException $e): string
     {
@@ -20,19 +21,18 @@ class Validacio
                 8114, 8115 => 'Error de conversió de dades o valor fora de rang',
                 229, 230 => 'Permís denegat per realitzar aquesta operació',
 
-                default => $e->errorInfo [1] . "\n" . ($e->errorInfo[2] ?? $e->getMessage()),
-        };
-    
-    } else {
-        $missatge = match ($e->getCode()) {
-            1044, '28000' => 'Usuari i/o contrasenya incorrectes',
-            1049, '42000' => 'Base de dades desconeguda o inaccesible',
-            2002, 10061, 'HYT00', '08001' => 'No es pot establir connexió amb el servidor',
-            default => $e->getCode() . "\n" . $e->getMessage(),
-        };
+                default => $e->errorInfo[1]."\n".($e->errorInfo[2] ?? $e->getMessage()),
+            };
+
+        } else {
+            $missatge = match ($e->getCode()) {
+                1044, '28000' => 'Usuari i/o contrasenya incorrectes',
+                1049, '42000' => 'Base de dades desconeguda o inaccesible',
+                2002, 10061, 'HYT00', '08001' => 'No es pot establir connexió amb el servidor',
+                default => $e->getCode()."\n".$e->getMessage(),
+            };
+        }
+
+        return $missatge;
     }
-    return $missatge;
 }
-}
-
-
