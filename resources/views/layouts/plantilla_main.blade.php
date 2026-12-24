@@ -7,14 +7,15 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>@yield('title', 'Priorify')</title>
     <link rel="icon" type="image/svg+xml" href="/img/favicon.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Capriola&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/flowbite@4.0.1/dist/flowbite.min.css" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style type="text/tailwindcss">
         {!! file_get_contents(public_path('estilos.css')) !!}
-        
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     @stack('styles')
 </head>
 
@@ -42,7 +43,8 @@
                 </div>
 
                 <div>
-                    <h2 class="text-lg font-titulo font-semibold whitespace-nowrap text-lavanda">¡Bienvenido, {{ Auth::user()->nombre_usuario }}!
+                    <h2 class="text-lg font-titulo font-semibold whitespace-nowrap text-lavanda">¡Bienvenido,
+                        {{ Auth::user()->nombre_usuario }}!
                     </h2>
                 </div>
 
@@ -119,7 +121,8 @@
                     <li>
                         <button
                             class="flex items-center w-full px-2 py-1.5 text-body border-2 rounded-sm hover:bg-mostaza hover:text-fg-brand cursor-pointer"
-                            type="button" data-modal-target="crear-proyecto-modal" data-modal-toggle="crear-proyecto-modal">
+                            type="button" data-modal-target="crear-proyecto-modal"
+                            data-modal-toggle="crear-proyecto-modal">
                             <span class="ms-3">Crear proyecto</span>
                         </button>
                     </li>

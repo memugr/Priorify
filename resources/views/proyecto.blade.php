@@ -56,7 +56,6 @@
                 </svg>
             </button>
 
-
             <!-- Gestionar Miembros (Admin)-->
             @if ($esAdmin)
                 <button type="button" title="Miembros" aria-label="Miembros"
@@ -71,22 +70,18 @@
             @endif
 
             <!-- Eliminar -->
-            <form method="POST" action="{{ route('proyectos.destroy', $proyecto) }}"
-                onsubmit="return confirm('¿Seguro que quieres eliminar este proyecto?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" title="Eliminar" aria-label="Eliminar"
-                    class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-red-300 cursor-pointer">
-                    <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M3 6h18" />
-                        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        <path d="M10 11v6M14 11v6" />
-                    </svg>
-                </button>
-            </form>
+            <button type="button" title="Eliminar" aria-label="Eliminar"
+                class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-red-300 cursor-pointer"
+                data-modal-target="eliminar-proyecto-modal" data-modal-toggle="eliminar-proyecto-modal">
+                <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                    <path d="M10 11v6M14 11v6" />
+                </svg>
+            </button>
         </div>
     </div>
 
@@ -110,8 +105,7 @@
                 <div data-dropzone="{{ $estado->id_estado }}"
                     class="kanban-dropzone flex flex-col flex-1 bg-nieve rounded-b-lg border-x-3 border-b-3 border-carbon shadow-[6px_6px_0px_#C693FF] p-3 gap-3 min-h-36">
                     @forelse ($tareasColumna as $tarea)
-                        <div draggable="true"
-                            data-tarea-id="{{ $tarea->id_tarea }}"
+                        <div draggable="true" data-tarea-id="{{ $tarea->id_tarea }}"
                             data-estado-actual="{{ $estado->id_estado }}"
                             class="tarea-card bg-nieve border-2 border-carbon rounded-md p-3 flex flex-col gap-2 cursor-grab active:cursor-grabbing">
                             <h3 class="font-cuerpo font-bold text-base">
@@ -135,7 +129,8 @@
                                 </div>
                             @endif
 
-                            <div class="flex items-center justify-between text-xs text-gray-600 mt-1 pt-1 border-t border-gray-300">
+                            <div
+                                class="flex items-center justify-between text-xs text-gray-600 mt-1 pt-1 border-t border-gray-300">
                                 <span>{{ $tarea->asignado->nombre_usuario ?? 'Sin asignar' }}</span>
                                 @if ($tarea->fecha_vencimiento)
                                     <span>{{ \Carbon\Carbon::parse($tarea->fecha_vencimiento)->format('d/m/y') }}</span>
@@ -147,9 +142,9 @@
                                     class="p-2 bg-nieve border-2 border-carbon rounded-md hover:bg-mostaza cursor-pointer"
                                     data-modal-target="editar-tarea-modal-{{ $tarea->id_tarea }}"
                                     data-modal-toggle="editar-tarea-modal-{{ $tarea->id_tarea }}">
-                                    <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                        stroke-linejoin="round">
+                                    <svg class="w-4 h-4" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                                        stroke-linecap="round" stroke-linejoin="round">
                                         <path d="M12 20h9" />
                                         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
                                     </svg>
@@ -188,4 +183,5 @@
     @include('modals.modificarProyecto')
     @include('modals.gestionarMiembros')
     @include('modals.crearTarea')
+    @include('modals.eliminarProyecto')
 @endsection
